@@ -1,12 +1,27 @@
-# sandbox-router
+# Sandbox Router
 
-Unified sandbox router hosted on **Cloudflare Workers**, powered by [`@opencoredev/sandbox-sdk`](https://sandbox-sdk.app) and protected by **Cloudflare Access**.
+Run a command on a disposable machine or reconnect to a named workspace across **11 cloud providers**. One Cloudflare Worker exposes the same operations through a CLI, HTTP and MCP. Agents can switch providers without rewriting their file and execution tools.
 
-One schema drives every surface:
-- **HTTP API** (`/v1/*` and `/v1/rpc`)
-- **Remote MCP Server** (`/mcp`, stateless Streamable HTTP)
-- **CLI** (`sandbox-router`)
-- **Machine-readable Schema** (`/schema` and `/openapi.json`)
+[Local quick start](#try-it-locally) · [CLI](#cli-quickstart) · [API](#endpoints) · [Self-host](#deploying-to-cloudflare-workers)
+
+## Try it locally
+
+With Node.js 22+ and Bun installed, inspect the API and run the tests without provisioning a cloud machine. The example email is a local test value.
+
+```bash
+git clone https://github.com/inds-space/sandbox-router.git
+cd sandbox-router
+bun install --ignore-scripts
+bun run build:cli
+./dist/sandbox-router.mjs schema --local --openapi > openapi.json
+ACCESS_OWNER_EMAIL=owner@example.com bun run test
+```
+
+## How a request gets routed
+
+1. The [CLI](cli/index.ts), HTTP handlers and MCP tools share [operation definitions](schema/index.ts). The same definitions generate the OpenAPI document.
+2. The Worker checks Cloudflare Access credentials and resolves a sandbox ID or key. A named workspace stays with the provider that created it, even after the default changes.
+3. The [provider layer](providers/) uses [Sandbox SDK](https://sandbox-sdk.app) to dispatch the request. Providers differ in lifecycle and sizing support. Inspect capabilities before requesting a preview, snapshot or specific machine size.
 
 ## Features
 
@@ -38,27 +53,26 @@ One schema drives every surface:
 
 ## CLI Quickstart
 
-```bash
-sandbox-router setup \
-  --url https://sandbox.router.inds.space \
-  --cf-client-id "$CF_ACCESS_CLIENT_ID" \
-  --cf-client-secret "$CF_ACCESS_CLIENT_SECRET"
+Use your own deployment and a Cloudflare Access service token. Supply `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET` through your environment. The CLI also supports `SANDBOX_ROUTER_TOKEN` for bearer authentication. The remote examples below can incur provider charges. Choose a fresh key in place of `demo-workspace-01` and only destroy the workspace you just created.
 
-sandbox-router doctor
-sandbox-router providers
-sandbox-router default set freestyle
+```bash
+export SANDBOX_ROUTER_URL="https://sandbox.example.com"
+export PATH="$PWD/dist:$PATH"
+
+sandbox-router.mjs doctor
+sandbox-router.mjs providers
 
 # Run on default provider
-sandbox-router exec -- "uname -a"
+sandbox-router.mjs exec -- "uname -a"
 
 # Override provider for a single request
-sandbox-router exec --provider agent37 -- "python3 --version"
+sandbox-router.mjs exec --provider agent37 -- "python3 --version"
 
 # Persistent keyed sandbox
-sandbox-router create --key dev-box --provider freestyle
-sandbox-router write dev-box hello.py --content "print('hi')"
-sandbox-router exec --sandbox dev-box -- "python3 hello.py"
-sandbox-router destroy dev-box
+sandbox-router.mjs create --key demo-workspace-01 --provider freestyle
+sandbox-router.mjs write demo-workspace-01 hello.py --content "print('hi')"
+sandbox-router.mjs exec --sandbox demo-workspace-01 -- "python3 hello.py"
+sandbox-router.mjs destroy demo-workspace-01
 ```
 
 ## MCP Configuration
@@ -67,7 +81,7 @@ sandbox-router destroy dev-box
 {
   "mcpServers": {
     "sandbox-router": {
-      "url": "https://sandbox.router.inds.space/mcp"
+      "url": "https://sandbox.example.com/mcp"
     }
   }
 }
@@ -78,6 +92,8 @@ Enable **Managed OAuth + Dynamic Client Registration** on the Cloudflare Access 
 ## Deploying to Cloudflare Workers
 
 Configured with `cloudflare.config.ts`, `vite.config.ts` (`@cloudflare/vite-plugin`), and the `cf` CLI:
+
+Before deploying a fork, replace the example deployment’s host, public base URL, Access team domain and audience. Check the database ID in both `cloudflare.config.ts` and the package scripts. Keep provider keys out of version control.
 
 1. Create a D1 database (`cf d1 create --name sandbox-router-db`) and set its `id` in `cloudflare.config.ts`.
 2. Apply `migrations/0001_init.sql` (`cf d1 query <database-id> --file migrations/0001_init.sql`).
