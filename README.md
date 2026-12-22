@@ -77,10 +77,12 @@ Enable **Managed OAuth + Dynamic Client Registration** on the Cloudflare Access 
 
 ## Deploying to Cloudflare Workers
 
-1. Create a D1 database (`sandbox-router-db`) and set its `database_id` in `wrangler.jsonc`.
-2. Apply migrations (`migrations/0001_init.sql`).
-3. Configure Cloudflare Access variables (`ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`, `ACCESS_OWNER_EMAIL`) and provider secrets (`FREESTYLE_API_KEY`, `AGENT37_API_KEY`, etc.).
-4. Deploy via Cloudflare Workers Builds or `wrangler deploy`.
+Configured with `cloudflare.config.ts`, `vite.config.ts` (`@cloudflare/vite-plugin`), and the `cf` CLI:
+
+1. Create a D1 database (`cf d1 create --name sandbox-router-db`) and set its `id` in `cloudflare.config.ts`.
+2. Apply `migrations/0001_init.sql` (`cf d1 query <database-id> --file migrations/0001_init.sql`).
+3. Configure Cloudflare Access variables in `cloudflare.config.ts` and upload secrets with `cf workers secrets update` (`ACCESS_OWNER_EMAIL`, `FREESTYLE_API_KEY`, `AGENT37_API_KEY`, etc.).
+4. Deploy via Cloudflare Workers Builds or `cf deploy`.
 
 ## License
 

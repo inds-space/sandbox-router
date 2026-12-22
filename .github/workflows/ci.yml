@@ -39,7 +39,6 @@ jobs:
         with:
           name: sandbox-router-dist
           path: |
-            dist/worker
             dist/sandbox-router.mjs
             dist/sandbox-router-linux-x64
             dist/sandbox-router-linux-arm64

@@ -8,29 +8,35 @@
     "type": "git",
     "url": "https://github.com/inds-space/sandbox-router.git"
   },
+  "engines": {
+    "node": ">=22"
+  },
   "bin": {
     "sandbox-router": "./dist/sandbox-router.mjs"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "build:worker": "wrangler deploy --dry-run --outdir dist/worker",
+    "types": "cf workers types",
+    "build:worker": "cf build",
     "build:cli": "bun build cli/index.ts --target=node --outfile dist/sandbox-router.mjs && chmod +x dist/sandbox-router.mjs",
     "build:cli:linux-x64": "bun build cli/index.ts --compile --target=bun-linux-x64 --outfile dist/sandbox-router-linux-x64",
     "build:cli:linux-arm64": "bun build cli/index.ts --compile --target=bun-linux-arm64 --outfile dist/sandbox-router-linux-arm64",
-    "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
-    "deploy": "wrangler deploy",
-    "dev": "wrangler dev"
+    "db:migrate": "cf d1 migrations apply 8027776d-a9ce-4822-b727-bac53a307787",
+    "deploy": "cf deploy",
+    "dev": "cf dev"
   },
   "dependencies": {
     "@opencoredev/sandbox-sdk": "^1.6.0",
     "zod": "^3.24.2"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.2.2",
     "@cloudflare/workers-types": "^4.20260401.0",
     "@types/node": "^22.15.0",
+    "cf": "^1.3.0",
     "typescript": "^5.8.3",
-    "vitest": "^3.1.1",
-    "wrangler": "^4.120.0"
+    "vite": "^8.4.5",
+    "vitest": "^3.1.1"
   }
 }
