@@ -10,8 +10,8 @@ import {
   PROVIDER_IDS,
   SERVICE_NAME,
   SERVICE_VERSION,
-} from "../../src/schema/index.js";
-import { buildOpenApiSpec } from "../../src/schema/openapi.js";
+} from "../schema/index.js";
+import { buildOpenApiSpec } from "../schema/openapi.js";
 
 interface CliConfig {
   url: string;

@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { clearJwksCache } from "../src/auth/access.js";
-import { createWorkerHandler } from "../src/index.js";
-import { resetMemoryProvider } from "../src/providers/registry.js";
-import { OPERATIONS } from "../src/schema/index.js";
-import { MemoryRouterStore } from "../src/store/d1.js";
-import type { Env } from "../src/types.js";
+import { clearJwksCache } from "../auth/access.js";
+import { createWorkerHandler } from "../index.js";
+import { resetMemoryProvider } from "../providers/registry.js";
+import { OPERATIONS } from "../schema/index.js";
+import { MemoryRouterStore } from "../store/d1.js";
+import type { Env } from "../types.js";
 
 function base64Url(buf: ArrayBuffer | Uint8Array): string {
   const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);

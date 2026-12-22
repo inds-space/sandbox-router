@@ -15,9 +15,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "build:worker": "wrangler deploy --dry-run --outdir dist/worker",
-    "build:cli": "bun build cli/src/index.ts --target=node --outfile dist/sandbox-router.mjs && chmod +x dist/sandbox-router.mjs",
-    "build:cli:linux-x64": "bun build cli/src/index.ts --compile --target=bun-linux-x64 --outfile dist/sandbox-router-linux-x64",
-    "build:cli:linux-arm64": "bun build cli/src/index.ts --compile --target=bun-linux-arm64 --outfile dist/sandbox-router-linux-arm64",
+    "build:cli": "bun build cli/index.ts --target=node --outfile dist/sandbox-router.mjs && chmod +x dist/sandbox-router.mjs",
+    "build:cli:linux-x64": "bun build cli/index.ts --compile --target=bun-linux-x64 --outfile dist/sandbox-router-linux-x64",
+    "build:cli:linux-arm64": "bun build cli/index.ts --compile --target=bun-linux-arm64 --outfile dist/sandbox-router-linux-arm64",
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
     "deploy": "wrangler deploy",
     "dev": "wrangler dev"
