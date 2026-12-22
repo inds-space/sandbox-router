@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - run: pnpm install --no-frozen-lockfile
+      - run: pnpm run typecheck
+      - run: pnpm run test
+      - run: pnpm run build:worker
+      - run: pnpm run build:cli
+      - run: pnpm run build:cli:linux-x64
+      - run: pnpm run build:cli:linux-arm64
+
+      - name: Smoke-test compiled x64 CLI
+        run: ./dist/sandbox-router-linux-x64 --version && ./dist/sandbox-router-linux-x64 schema --local | head -n 15
+
+      - name: Upload CLI artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: sandbox-router-cli
+          path: |
+            dist/sandbox-router.mjs
+            dist/sandbox-router-linux-x64
+            dist/sandbox-router-linux-arm64

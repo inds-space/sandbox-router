@@ -1,0 +1,50 @@
+name: Release CLI
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - run: pnpm install --no-frozen-lockfile
+      - run: pnpm run typecheck
+      - run: pnpm run test
+      - run: pnpm run build:cli
+      - run: pnpm run build:cli:linux-x64
+      - run: pnpm run build:cli:linux-arm64
+
+      - name: Generate checksums
+        run: |
+          cd dist
+          sha256sum sandbox-router.mjs sandbox-router-linux-x64 sandbox-router-linux-arm64 > SHA256SUMS.txt
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/sandbox-router.mjs
+            dist/sandbox-router-linux-x64
+            dist/sandbox-router-linux-arm64
+            dist/SHA256SUMS.txt

@@ -1,0 +1,36 @@
+{
+  "name": "@inds-space/sandbox-router",
+  "version": "0.1.0",
+  "description": "Unified sandbox router on Cloudflare Workers (API, MCP, CLI, and single schema) powered by @opencoredev/sandbox-sdk and protected by Cloudflare Access.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/inds-space/sandbox-router.git"
+  },
+  "bin": {
+    "sandbox-router": "./dist/sandbox-router.mjs"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build:worker": "wrangler deploy --dry-run --outdir dist/worker",
+    "build:cli": "bun build cli/src/index.ts --target=node --outfile dist/sandbox-router.mjs && chmod +x dist/sandbox-router.mjs",
+    "build:cli:linux-x64": "bun build cli/src/index.ts --compile --target=bun-linux-x64 --outfile dist/sandbox-router-linux-x64",
+    "build:cli:linux-arm64": "bun build cli/src/index.ts --compile --target=bun-linux-arm64 --outfile dist/sandbox-router-linux-arm64",
+    "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev"
+  },
+  "dependencies": {
+    "@opencoredev/sandbox-sdk": "^1.6.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260401.0",
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.1",
+    "wrangler": "^4.120.0"
+  }
+}
