@@ -18,7 +18,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: pnpm
 
       - uses: oven-sh/setup-bun@v2
         with:
@@ -35,11 +34,12 @@ jobs:
       - name: Smoke-test compiled x64 CLI
         run: ./dist/sandbox-router-linux-x64 --version && ./dist/sandbox-router-linux-x64 schema --local | head -n 15
 
-      - name: Upload CLI artifacts
+      - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: sandbox-router-cli
+          name: sandbox-router-dist
           path: |
+            dist/worker
             dist/sandbox-router.mjs
             dist/sandbox-router-linux-x64
             dist/sandbox-router-linux-arm64
